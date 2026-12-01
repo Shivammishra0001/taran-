@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Send } from "lucide-react";
-import { services } from "@/lib/site";
+import { firm, services, whatsappHref } from "@/lib/site";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Please enter your name"),
@@ -17,7 +17,8 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 
 const serviceOptions = [...services.map((s) => s.title), "Other"];
-const wa = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
+// Enquiries go to the first number in firm.phones unless NEXT_PUBLIC_WHATSAPP_NUMBER overrides it.
+const wa = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || firm.phones[0];
 const g = {
   url: process.env.NEXT_PUBLIC_GFORM_URL,
   name: process.env.NEXT_PUBLIC_GFORM_NAME,
@@ -43,10 +44,6 @@ export function ContactForm() {
   } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { service: "" } });
 
   const onSubmit = async (v: Values) => {
-    if (!wa && !gformReady) {
-      setStatus({ kind: "error", text: "Enquiries are not configured yet. Please call or email us directly." });
-      return;
-    }
     const lines = [
       "New enquiry from website",
       `Name: ${v.name}`,
@@ -57,7 +54,7 @@ export function ContactForm() {
     ].filter(Boolean);
 
     // Open WhatsApp first, synchronously with the click, so popup blockers allow it.
-    if (wa) window.open(`https://wa.me/${wa}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
+    window.open(whatsappHref(wa, lines.join("\n")), "_blank", "noopener");
 
     let sheetOk = false;
     if (gformReady) {
@@ -77,12 +74,8 @@ export function ContactForm() {
       }
     }
 
-    if (gformReady && !sheetOk && !wa) {
-      setStatus({ kind: "error", text: "We could not send your enquiry. Please check your connection and try again." });
-      return;
-    }
     const parts = [
-      wa ? "WhatsApp has opened with your details — please press Send there to deliver them." : "",
+      "WhatsApp has opened with your details — please press Send there to deliver them.",
       sheetOk ? "Your enquiry was also submitted to our records." : gformReady ? "We could not save it to our records, so please use WhatsApp." : "",
     ].filter(Boolean);
     setStatus({ kind: "done", text: parts.join(" ") });

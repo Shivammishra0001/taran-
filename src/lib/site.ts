@@ -15,13 +15,19 @@ import {
 export const firm = {
   name: "Nirmal Kaur & Company",
   tagline: "Chartered Accountants",
-  phone: "[Phone number]",
+  phones: ["+91 9891535384", "+91 9871196011"],
   email: "nkcoffice01@gmail.com",
   address: "599/22-A, Moti Ram Road, G.T. Road, Shahdara, Delhi – 110032",
   established: "2005",
-  hours: "[Office hours]",
+  hours: "10 AM to 6 PM",
   quote: "Your Compliance Partner for Long Term Growth",
 };
+
+const digits = (phone: string) => phone.replace(/\D/g, "");
+export const telHref = (phone: string) => `tel:+${digits(phone)}`;
+export const whatsappHref = (phone: string, text?: string) =>
+  `https://wa.me/${digits(phone)}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+export const whatsappGreeting = `Hello ${firm.name}, I would like to enquire about your services.`;
 
 export const navLinks = [
   { label: "Home", href: "/" },

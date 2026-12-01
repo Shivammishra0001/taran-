@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "./Logo";
 import { BackToTop } from "./BackToTop";
-import { firm, navLinks, portals, services } from "@/lib/site";
+import { WhatsAppFloat } from "./WhatsAppFloat";
+import { WhatsAppIcon } from "./WhatsAppIcon";
+import { firm, navLinks, portals, services, telHref, whatsappGreeting, whatsappHref } from "@/lib/site";
 
 const h = "mb-4 text-sm font-semibold text-gold";
 const a = "transition hover:text-white";
@@ -46,7 +48,25 @@ export function Footer() {
         <div>
           <h3 className={h}>Contact Details</h3>
           <address className="space-y-3 text-sm not-italic">
-            <p className="flex gap-2.5"><Phone size={16} className="mt-0.5 shrink-0 text-gold" />{firm.phone}</p>
+            <div className="flex gap-2.5">
+              <Phone size={16} className="mt-0.5 shrink-0 text-gold" />
+              <ul className="space-y-1.5">
+                {firm.phones.map((p) => (
+                  <li key={p} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <a href={telHref(p)} className={a}>{p}</a>
+                    <a
+                      href={whatsappHref(p, whatsappGreeting)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex items-center gap-1 ${a}`}
+                    >
+                      <WhatsAppIcon className="h-3.5 w-3.5 text-[#25D366]" /> WhatsApp
+                      <span className="sr-only">{p} (opens in a new tab)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
             <p className="flex gap-2.5">
               <Mail size={16} className="mt-0.5 shrink-0 text-gold" />
               <a href={`mailto:${firm.email}`} className={a}>{firm.email}</a>
@@ -66,6 +86,7 @@ export function Footer() {
         </div>
       </div>
       <BackToTop />
+      <WhatsAppFloat />
     </footer>
   );
 }

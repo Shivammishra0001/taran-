@@ -4,7 +4,8 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ContactForm } from "@/components/ContactForm";
 import { Reveal } from "@/components/Reveal";
-import { firm, mapDirectionsUrl, mapEmbedUrl } from "@/lib/site";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import { firm, mapDirectionsUrl, mapEmbedUrl, telHref, whatsappGreeting, whatsappHref } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 
 const details = [
   [MapPin, "Address", firm.address],
-  [Phone, "Phone", firm.phone],
+  [Phone, "Phone", firm.phones.join(", ")],
   [Mail, "Email", firm.email],
   [Clock, "Office hours", firm.hours],
 ] as const;
@@ -45,6 +46,23 @@ export default function ContactPage() {
                       <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
                       {label === "Email" ? (
                         <a href={`mailto:${firm.email}`} className="break-all font-medium text-navy hover:underline">{value}</a>
+                      ) : label === "Phone" ? (
+                        <ul className="space-y-2">
+                          {firm.phones.map((p) => (
+                            <li key={p} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                              <a href={telHref(p)} className="font-medium text-navy hover:underline">{p}</a>
+                              <a
+                                href={whatsappHref(p, whatsappGreeting)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366]/15 px-3 py-1 text-xs font-semibold text-[#128c4a] transition hover:bg-[#25D366]/25"
+                              >
+                                <WhatsAppIcon className="h-3.5 w-3.5" /> WhatsApp
+                                <span className="sr-only">{p} (opens in a new tab)</span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
                       ) : (
                         <p className="font-medium text-navy">{value}</p>
                       )}
